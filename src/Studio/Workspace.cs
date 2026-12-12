@@ -58,6 +58,7 @@ public partial class MainWindow
         TryBox.IsKeyboardFocusWithinChanged+=(_,_)=>UpdateTrial();
         ((Grid)Content).SizeChanged+=(_,e)=>{
             bool small=e.NewSize.Width<1120;
+            LiveLabel.MaxWidth=small?125:196;
             ShelfWidth.Width=new GridLength(small?214:236);
             PanelWidth.Width=new GridLength(small?292:326);
             PreviewName.MaxWidth=Math.Clamp(e.NewSize.Width-ShelfWidth.Width.Value-PanelWidth.Width.Value-333,60,285);

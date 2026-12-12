@@ -39,8 +39,9 @@ public partial class MainWindow : Window
         _=>"拖动角色调整位置，滚轮缩放。可点击示例候选词，或拖入图片和皮肤包。"};
 
     public MainWindow():this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AchillesCosmos")) { Closing+=ProtectEdits; }
-    internal MainWindow(string home,List<Skin>? catalog=null)
+    internal MainWindow(string home,List<Skin>? catalog=null,LoginStartup? startup=null)
     {
+        loginStartup=startup??new LoginStartup(Environment.ProcessPath!);
         library=Path.Combine(home,"Skins");
         currentPath=Path.Combine(home,"current.cosmos");
         pausedPath=Path.Combine(home,"paused");
@@ -112,6 +113,12 @@ public partial class MainWindow : Window
         menu.Items.Add("打开皮肤工坊",null,(_,_)=>Restore());
         trayToggle.Click+=(_,_)=>Switch();
         menu.Items.Add(trayToggle);
+        trayStartup.Click+=(_,_)=>SetStartup(!trayStartup.Checked);
+        menu.Items.Add(trayStartup);
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Opening+=(_,_)=>SyncStartup();
+        Activated+=(_,_)=>SyncStartup();
+        SyncStartup();
         menu.Items.Add("退出并恢复原状",null,(_,_)=>{
             if(prompting)return;
             if(!IsVisible && PendingEdits().Any())Restore();
