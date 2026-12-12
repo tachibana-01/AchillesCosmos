@@ -1,0 +1,27 @@
+# Only production sources and the four public gallery renders belong in this repository.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/build.ps1
+!/licenses/
+!/licenses/dotnet-license.txt
+!/licenses/winforms-notices.txt
+!/licenses/wpf-notices.txt
+!/docs/
+!/docs/gallery/
+!/docs/gallery/studio.png
+!/docs/gallery/Nova.png
+!/docs/gallery/Meadow.png
+!/docs/gallery/NightRail.png
+!/src/
+!/src/*.cs
+!/src/*.xaml
+!/src/app.manifest
+!/src/AchillesCosmos.csproj
+!/src/Studio.ico
+!/src/Studio/
+!/src/Studio/*.cs
+!/src/Runtime/
+!/src/Runtime/*.cs
