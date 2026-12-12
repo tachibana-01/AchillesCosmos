@@ -15,7 +15,7 @@ namespace AchillesCosmos;
 
 public static class SkinStore
 {
-    private const int LatestVersion = 6;
+    private const int LatestVersion = 7;
     private const int MaxImageBytes = 10 * 1024 * 1024;
     private const int MaxEncodedLength = ((MaxImageBytes + 2) / 3) * 4;
     private const int MaxPackageBytes = 30 * 1024 * 1024;
@@ -26,6 +26,7 @@ public static class SkinStore
     // Older readers reject unknown fields. Use the oldest format that preserves the design.
     private static int OutputVersion(Skin skin)
     {
+        if (Skin.IsAtmosphere(skin.Pattern)) return 7;
         int version = skin.Pattern switch
         {
             "NightRail" or "Promenade" => 4,

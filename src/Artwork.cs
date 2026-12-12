@@ -19,7 +19,7 @@ internal sealed partial class Artwork
     internal bool HasScene => paperCut && wallpaper!=null && s.SceneHorizon.HasValue;
     private readonly BitmapSource? mainScene;
     internal bool HasMontage => mainScene!=null;
-    internal static bool IsCut(string pattern) => pattern is "Peaks" or "Meadow" or "Nova" or "NightRail" or "Promenade";
+    internal static bool IsCut(string pattern) => Skin.IsAtmosphere(pattern) || pattern is "Peaks" or "Meadow" or "Nova" or "NightRail" or "Promenade";
     private static bool IsIllustrated(string pattern) => IsCut(pattern) || pattern is "Scale" or "Folio" or "Prism";
     public static bool ShowsWord(Skin skin) => skin.ShowWord && skin.Ribbon >= (IsIllustrated(skin.Pattern) ? 18 : 12);
     public bool HasMotion => s.Speed>0 && (illustrated
@@ -136,6 +136,10 @@ internal sealed partial class Artwork
             if(fits && s.ArtX==0 && s.ArtY==0 && (cx > native.Width || cx < 0))
             {
                 double wing=illustrated ? Math.Min(halfX*.72,44) : Math.Min(halfX*.4,22);
+                // Wide objects leave transparent space above the lenses or hood.
+                // Tuck only a short section of the border underneath them.
+                if(s.Pattern is "Terminal" or "Neon" && halfX>halfY*1.35)
+                    wing=Math.Min(wing,12);
                 f=new Rect(cx<0?f.X-wing:f.X,f.Y,f.Width+wing,f.Height);
                 var padded=f;
                 padded.Inflate(7,8);
@@ -245,7 +249,7 @@ internal sealed partial class Artwork
             double y = layout.Above ? -1.7 : native.Height+1.7;
             var w = Math.Max(3,Math.Min(focus.Width-4,60));
             if(paperCut)
-                dc.DrawRoundedRectangle(s.Pattern=="Peaks"?Paper:Coffee,null,new Rect(x-w/2-1,y-2.5,w+2,5),2,2);
+                dc.DrawRoundedRectangle(Skin.IsAtmosphere(s.Pattern)?Graphite:s.Pattern=="Peaks"?Paper:Coffee,null,new Rect(x-w/2-1,y-2.5,w+2,5),2,2);
             dc.DrawRoundedRectangle(accent,null,new Rect(x-w/2,y-1.5,w,3),1.5,1.5);
             if(s.Pattern=="NightRail" && layout.Ribbon>=18)
             {

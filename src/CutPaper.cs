@@ -32,6 +32,7 @@ internal sealed partial class Artwork
     // the daisy, cloud or star on the corresponding portrait.
     private void CutPaperEmblem(DrawingContext dc)
     {
+        if(Skin.IsAtmosphere(s.Pattern)){ AtmosphereEmblem(dc);return; }
         switch(s.Pattern)
         {
             case "NightRail": RailwayClock(dc);break;
@@ -59,6 +60,7 @@ internal sealed partial class Artwork
 
     private void CutPaperDetail(DrawingContext dc,Rect b,double t)
     {
+        if(Skin.IsAtmosphere(s.Pattern)){ AtmosphereMotion(dc,b,t);return; }
         switch(s.Pattern)
         {
             case "NightRail": Starlight(dc,b,t);break;

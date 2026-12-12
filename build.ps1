@@ -23,7 +23,7 @@ try {
     $licenses = (New-Item -Path (Join-Path $stage 'licenses') -ItemType Directory -Force).FullName
     Copy-Item -LiteralPath .\licenses\dotnet-license.txt,.\licenses\wpf-notices.txt,.\licenses\winforms-notices.txt -Destination $licenses
     $gallery = (New-Item -Path (Join-Path $stage 'docs\gallery') -ItemType Directory -Force).FullName
-    foreach ($image in 'studio.png','Nova.png','Meadow.png','NightRail.png') {
+    foreach ($image in 'studio.png','Terminal.png','Neon.png','Cosmos.png') {
         Copy-Item -LiteralPath (Join-Path '.\docs\gallery' $image) -Destination $gallery
     }
     $notices = Join-Path $stage 'THIRD-PARTY-NOTICES.txt'

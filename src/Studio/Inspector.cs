@@ -52,6 +52,7 @@ internal sealed class Inspector(StackPanel controls,Action<string,Action<Skin>> 
             extract.ToolTip="依次尝试主角色、背景和第二角色，并调整文字颜色";
             Title("纹理与装饰");
             Segment([
+                [("矩阵","Terminal"),("夜城","Neon"),("群星","Cosmos")],
                 [("夜行","NightRail"),("林荫","Promenade")],
                 [("雪峰","Peaks"),("花野","Meadow"),("星环","Nova")],
                 [("银鳞","Scale"),("烫金","Folio"),("星轨","Prism")],
@@ -316,7 +317,7 @@ internal sealed class Inspector(StackPanel controls,Action<string,Action<Skin>> 
             if(image.Length==0){s.SceneHorizon=null;StopJoining(s);}
         },()=>updateImages?.Invoke());
         var opacity=Slide("图片浓度",skin.BackgroundOpacity*100,0,100,(s,v)=>s.BackgroundOpacity=v/100,1,"%");
-        if(!cut)Note("选择夜行、林荫、雪峰、花野或星环后可取景和拼接。");
+        if(!cut)Note("在外观中选择矩阵、夜城、群星、夜行、林荫、雪峰、花野或星环，即可取景和拼接。");
         var scene=new CheckBox{Content="在底栏展示背景场景",Margin=new Thickness(0,8,0,5)};
         controls.Children.Add(scene);
         var height=Slide("取景高度",50,0,100,(s,v)=>s.SceneHorizon=v/100,1,"%");

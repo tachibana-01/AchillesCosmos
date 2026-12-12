@@ -5,6 +5,7 @@ namespace AchillesCosmos;
 /// <summary>Portable artwork and layout. Sizes and offsets use WPF device-independent units.</summary>
 public sealed record Skin
 {
+    internal static bool IsAtmosphere(string pattern) => pattern is "Terminal" or "Neon" or "Cosmos";
     public string Name { get; set; } = "月光";
     public string StartColor { get; set; } = "#1B2451";
     public string EndColor { get; set; } = "#414480";

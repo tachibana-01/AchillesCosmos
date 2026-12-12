@@ -12,6 +12,7 @@ internal sealed partial class Artwork
     {
         Brush? fill=pattern switch
         {
+            "Terminal"=>TerminalBlack, "Neon"=>NeonBlack, "Cosmos"=>CosmosBlack,
             "NightRail"=>Midnight, "Promenade"=>Pearl, "Meadow"=>Coffee,
             "Peaks"=>Paper, "Nova"=>NightInk, "Scale"=>PearlGlass,
             "Folio"=>RedLeather, "Prism"=>VioletGlass, _=>null

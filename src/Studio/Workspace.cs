@@ -49,7 +49,10 @@ public partial class MainWindow
             Dispatcher.BeginInvoke(()=>{if(tab==1 && !closing)inspector.RevealCharacter(secondary);});
         };
         StateChanged+=(_,_)=>UpdateTrial();
-        Activated+=(_,_)=>UpdateTrial();
+        Activated+=(_,_)=>{
+            if(refreshOnReturn){refreshOnReturn=false;UpdateCards();}
+            UpdateTrial();
+        };
         Deactivated+=(_,_)=>UpdateTrial();
         IsVisibleChanged+=(_,_)=>UpdateTrial();
         TryBox.IsKeyboardFocusWithinChanged+=(_,_)=>UpdateTrial();
@@ -64,6 +67,7 @@ public partial class MainWindow
 
     void Describe()
     {
+        DescribeFavorite();
         bool applied=work==active,dirty=work!=selected && !applied;
         PreviewName.Text=string.IsNullOrWhiteSpace(work.Name)?"未命名皮肤":work.Name;
         PreviewName.ToolTip=PreviewName.Text;
@@ -97,6 +101,7 @@ public partial class MainWindow
     void ClearTrial(object sender,RoutedEventArgs e){TryBox.Clear();TryBox.Focus();}
     void NewSkin(object sender,RoutedEventArgs e)
     {
+        showingRemoved=false;
         Search.Clear();
         var blank=blanks.Keys.FirstOrDefault(s=>!drafts.ContainsKey(DesignKey(s)) &&
             (!ReferenceEquals(s,selected)||work==selected));
@@ -160,15 +165,8 @@ public partial class MainWindow
         }
         catch(Exception ex){Notify(ex.Message);}
     }
-    string SaveToLibrary(Skin item)
-    {
-        Directory.CreateDirectory(library);
-        var prefix=Path.Combine(library,DateTime.Now.ToString("yyyyMMddHHmmss")+"_"+SafeName(item.Name));
-        string file=prefix+".cosmos";
-        for(int i=2;File.Exists(file);i++)file=prefix+" ("+i+").cosmos";
-        SkinStore.Write(file,item);
-        return file;
-    }
+    (string Path,bool Added) SaveToLibrary(Skin item)=>
+        Favorites.Save(library,SafeName(item.Name),item,selectedFile);
     internal System.Collections.Generic.IEnumerable<Skin> PendingEdits() =>
         drafts.Values.Concat(work==selected?[]:new[]{work}).Where(s=>s!=active).Distinct();
 
@@ -180,7 +178,9 @@ public partial class MainWindow
         prompting=true;
         try
         {
-            choice=MessageBox.Show(this,$"还有 {pending.Count} 份修改未存入皮肤库。退出前要保存副本吗？\n\n选择“否”会放弃这些修改，选择“取消”可继续编辑。",
+            string names=string.Join("、",pending.Take(3).Select(s=>"「"+s.Name+"」"));
+            if(pending.Count>3)names+=" 等 "+pending.Count+" 份设计";
+            choice=MessageBox.Show(this,$"{names} 尚未保存到收藏。退出前要保存吗？\n\n选择“是”保留副本，选择“否”放弃这些修改，选择“取消”继续编辑。",
             "保存设计",MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.Cancel);
         }
         finally { prompting=false; }

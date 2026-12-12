@@ -50,6 +50,7 @@ public partial class MainWindow : Window
         builtins=catalog??Originals.Create();
         inspector=new Inspector(Controls,Change,Notify,Refresh);
         notice.Tick+=(_,_)=>{notice.Stop(); Status.Text=DefaultStatus;};
+        removalTimer.Tick+=(_,_)=>DismissRemoval();
         Status.Text=DefaultStatus;
         active=builtins[0];
         bool available=true;
@@ -81,6 +82,7 @@ public partial class MainWindow : Window
         Closed+=(_,_)=>{
             closing=true;
             notice.Stop();
+            removalTimer.Stop();
             tray.Visible=false;
             tray.ContextMenuStrip?.Dispose();
             tray.Icon?.Dispose();
@@ -242,7 +244,7 @@ public partial class MainWindow : Window
         }
         selectedFile=file;
         selected=file!=null && fileOriginals.Remove(file,out var original)?original:skin;
-        work=drafts.Remove(DraftKey,out var pending) && !savedCopy ? pending : selected with {};
+        work=!savedCopy && drafts.Remove(DraftKey,out var pending) ? pending : selected with {};
         past.Clear();future.Clear();Refresh();UpdateCards();
         if(!savedCopy)Notify("正在预览「"+work.Name+"」。可在试打框中体验，点击“应用皮肤”后全局生效。");
     }
@@ -321,9 +323,18 @@ public partial class MainWindow : Window
     {
         try
         {
+            file=Path.GetFullPath(file);
+            if(!local && (Favorites.InFolder(file,library) || Favorites.InFolder(file,Favorites.Archive(library))))
+            {
+                local=true;
+                showingRemoved=Favorites.InFolder(file,Favorites.Archive(library));
+                Search.Clear();
+                UpdateCards();
+                Shelf.ScrollToTop();
+            }
             if(string.Equals(file,selectedFile,StringComparison.OrdinalIgnoreCase))return;
             var data=fileOriginals.TryGetValue(file,out var cached)?cached:SkinStore.Read(file);
-            if(!local){imports[file]=data.Name;Search.Clear();Shelf.ScrollToTop();}
+            if(!local){showingRemoved=false;imports[file]=data.Name;Search.Clear();Shelf.ScrollToTop();}
             SelectSkin(data,file);
         }
         catch(Exception e){Notify(e.Message);}
@@ -337,11 +348,20 @@ public partial class MainWindow : Window
     {
         try
         {
-            string file=SaveToLibrary(work);
+            if(work==selected && IsRemoved(selectedFile))
+            {
+                MoveFavorite(selectedFile!,true);
+                return;
+            }
+            var (file,added)=SaveToLibrary(work);
+            showingRemoved=false;
             Search.Clear();
-            Shelf.ScrollToTop();
-            SelectSkin(work with {},file,savedCopy:true);
-            Notify("已保存到“我的收藏”。内置皮肤保持原样。");
+            bool otherDraft=drafts.ContainsKey(file);
+            if(otherDraft || (string.Equals(file,selectedFile,StringComparison.OrdinalIgnoreCase) && work==selected))
+                UpdateCards();
+            else SelectSkin(work with {},file,savedCopy:true);
+            RevealFavorite(file);
+            Notify(added?"已保存到「我的收藏」。":otherDraft?"相同设计已收藏，原有草稿仍可继续编辑。":"相同设计已收藏，无需重复保存。");
         }
         catch(Exception ex){Notify(ex.Message);}
     }
@@ -366,7 +386,11 @@ public partial class MainWindow : Window
         try{Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}
         catch(Exception e){Notify(e.Message);}
     }
-    private void OpenLibrary(object sender,RoutedEventArgs e)=>Launch(library);
+    private void OpenLibrary(object sender,RoutedEventArgs e)
+    {
+        refreshOnReturn=true;
+        Launch(showingRemoved?Favorites.Archive(library):library);
+    }
     private void SystemTheme(object sender,RoutedEventArgs e)=>Launch("ms-settings:personalization-textinput");
     private void StageLabels()
     {

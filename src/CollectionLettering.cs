@@ -87,7 +87,7 @@ internal sealed partial class Artwork
             var (top,bottom)=Seam(strip,false);
             center=top.X+(bottom.X-top.X)*(y-strip.Top)/stripHeight;
         }
-        else if(s.Pattern=="Prism" && right-left>156)center=native.Width/2;
+        else if((s.Pattern=="Prism" || (s.Pattern=="Cosmos" && !caption)) && right-left>156)center=native.Width/2;
         double limit=Math.Min((right-left)*(center==null && native.Width>300?.7:1),370);
         bool alignRight=center==null && wordRight;
         Tag(dc,word,alignRight?right:left,y,fs,h,limit,alignRight?1:0,true,dpi,center,right);
@@ -97,7 +97,7 @@ internal sealed partial class Artwork
         double limit,double anchor,bool word,double dpi,double? center=null,double right=0)
     {
         bool icon=word && limit>80 && height>=26 && !paperCut;
-        double pad=height<20 ? 4 : s.Pattern is "Prism" or "Nova"?14:10;
+        double pad=height<20 ? 4 : s.Pattern is "Prism" or "Nova" or "Neon" or "Cosmos"?14:10;
         double extra=icon?20:0;
         pad=Math.Min(pad,Math.Max(3,(limit-extra-fs*2)*.5));
         double textWidth=limit-2*pad-extra;
@@ -109,6 +109,7 @@ internal sealed partial class Artwork
         double h=Math.Min(height-2,Math.Max(ft.Height+3,word?height*.72:height*.62));
         double origin=center is double mid ? Math.Clamp(mid-w/2,x,Math.Max(x,right-w)) : x-anchor*w;
         var b=new Rect(origin,y-h/2,w,h);
+        if(Skin.IsAtmosphere(s.Pattern))AtmosphereTag(dc,b,pad);
         switch(s.Pattern)
         {
             case "NightRail":

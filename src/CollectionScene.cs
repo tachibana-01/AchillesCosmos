@@ -95,6 +95,13 @@ internal sealed partial class Artwork
             dc.Pop();
         }
         if(s.Detail<=0)return;
+        if(Skin.IsAtmosphere(s.Pattern))
+        {
+            dc.PushOpacity(s.Detail);
+            AtmospherePlate(dc,f,band);
+            dc.Pop();
+            return;
+        }
         if(paperCut)
         {
             if(band.Height>=18)

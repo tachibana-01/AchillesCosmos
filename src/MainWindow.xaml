@@ -40,6 +40,15 @@
      <Button Content="导入" Style="{StaticResource Side}" Click="Import" Margin="0,0,4,0" ToolTip="打开 .cosmos 文件   Ctrl+O"/>
      <Button Content="导出" Style="{StaticResource Side}" Click="Export" Margin="4,0,0,0" ToolTip="打包当前设计和图片   Ctrl+E"/>
     </UniformGrid>
+    <Border x:Name="RemovalNotice" Visibility="Collapsed" DockPanel.Dock="Bottom" Margin="3,7,8,0" Background="#343B60" CornerRadius="7" Padding="9,7,5,7">
+     <DockPanel>
+      <Button DockPanel.Dock="Right" Style="{StaticResource Side}" Background="#5149AA" Padding="8,4" Margin="5,0,0,0" Content="撤销" Click="UndoRemoval" AutomationProperties.Name="撤销移出" ToolTip="恢复刚移出的收藏"/>
+      <StackPanel VerticalAlignment="Center">
+       <TextBlock Text="已移出收藏" Foreground="White" FontWeight="SemiBold"/>
+       <TextBlock x:Name="RemovedName" FontSize="11" Foreground="{StaticResource Dim}" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+     </DockPanel>
+    </Border>
     <ScrollViewer x:Name="Shelf" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
      <ScrollViewer.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource Thin}"/></ScrollViewer.Resources>
      <StackPanel x:Name="Cards" Margin="0,0,3,0"/>
@@ -141,7 +150,7 @@
     </Border>
     <Grid DockPanel.Dock="Bottom" Margin="0,12,5,14" Height="40">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="1.3*"/></Grid.ColumnDefinitions>
-     <Button Content="保存到库" Click="Save" ToolTip="另存一份   Ctrl+S"/>
+     <Button x:Name="SaveButton" Content="保存到库" Click="Save" AutomationProperties.Name="保存到库" ToolTip="将新设计保存到我的收藏   Ctrl+S"/>
      <Button Grid.Column="2" Content="应用皮肤" Click="Apply" Style="{StaticResource Primary}" ToolTip="应用到微软拼音   Ctrl+Enter"/>
     </Grid>
     <ScrollViewer x:Name="Options" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

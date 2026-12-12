@@ -53,7 +53,9 @@ public partial class MainWindow
                         if(photos.Count>=48)photos.Clear();
                         photos[path]=entry;
                     }
-                    if(entry.Photo!=null && slot.IsLoaded)
+                    // A cached image can arrive during layout, before Loaded fires.
+                    // The slot is already marked processed, so do not drop that hit.
+                    if(entry.Photo!=null)
                         slot.Child=new Image{Source=entry.Photo,Stretch=Stretch.Uniform};
                 }
                 catch(Exception ex) when(ex is not OutOfMemoryException)
